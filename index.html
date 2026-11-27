@@ -108,11 +108,23 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--work); outl
 
 .clock-big { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 64px; font-weight: 600; line-height: 1; letter-spacing: -0.03em; }
 .overtime .clock-big { color: var(--muted); }
+.clock-big.tap { background: none; border: 0; padding: 0; text-align: left; color: inherit; width: fit-content; }
+.overtime .clock-big.tap { color: var(--muted); }
+.clock-big.calm { font-family: var(--font-ui); font-size: 34px; letter-spacing: -0.02em; line-height: 1.1; font-weight: 600; }
+.live .big { font-family: var(--font-ui); font-size: 18px; white-space: nowrap; text-align: right; }
+.live .row { gap: 10px; }
+.hint { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.opt.rough span { font-size: 12px; }
+.toast { position: absolute; left: 12px; right: 12px; bottom: 16px; z-index: 8; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  background: var(--ink); color: var(--surface); border-radius: 14px; padding: 10px 10px 10px 16px; font-size: 14px; }
+.toast button { border: 0; background: transparent; color: var(--surface); font-weight: 700; text-decoration: underline; padding: 6px 10px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.shape .s.break { height: 60%; align-self: center; }
 .shape.tall { height: 22px; }
 .shape .s.overblock { min-width: 22px; background: repeating-linear-gradient(45deg, var(--ink) 0 3px, transparent 3px 7px); border: 1.5px solid var(--ink); animation: grow 1.6s ease-in-out infinite alternate; }
 @keyframes grow { from { opacity: 0.65; } to { opacity: 1; } }
 .shape-labels span.overlabel { min-width: 22px; color: var(--ink); font-weight: 700; }
-.shape-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; font-size: 11.5px; color: var(--muted); }
+.shape-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
 .shape-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .key { display: inline-block; width: 14px; height: 10px; border-radius: 2px; }
 .overkey { background: repeating-linear-gradient(45deg, var(--ink) 0 2px, transparent 2px 5px); border: 1px solid var(--ink); }
@@ -147,7 +159,7 @@ li.tl.break { border-left-color: var(--break); }
 .shape .fill { position: absolute; inset: 0 auto 0 0; }
 .shape .s.work .fill { background: var(--work); }
 .shape .s.break .fill { background: var(--break); }
-.shape-labels { display: flex; gap: 3px; font-size: 10.5px; color: var(--muted); font-family: var(--font-num); }
+.shape-labels { display: flex; gap: 3px; font-size: 12px; color: var(--muted); font-family: var(--font-num); }
 .shape-labels span { text-align: center; min-width: 4px; overflow: hidden; }
 
 .card { border: 1px solid var(--line); background: var(--raised); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
@@ -200,13 +212,13 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
   <section class="guide" aria-label="About this prototype">
     <div class="eyebrow">HCI Coursework 2 prototype</div>
     <h1>Finishing the Thought</h1>
-    <p>A decreasing focus timer for students. Work periods end softly instead of cutting you off, breaks have a clear shape and ending, and the app hands you back your place when you return.</p>
+    <p>A decreasing focus timer for students. Focus blocks end softly instead of cutting you off, breaks have a clear shape and ending, and the app hands you back your place when you return.</p>
     <div class="field">
       <div class="label">Try this</div>
       <ol class="steps">
-        <li>Start a session with the defaults. The work period ends with <b>Wait until I look</b>, so nothing buzzes.</li>
+        <li>Start a session with the defaults. The focus block ends with <b>Wait until I look</b>, so nothing buzzes.</li>
         <li>Tap <b>Lock phone and focus</b>. The lock screen shows the countdown, so you never need to unlock to check it.</li>
-        <li>When the period ends, the time over counts up. Back in the app, the hatched bar shows later periods shrinking to cover it.</li>
+        <li>When the block ends, the time over counts up. Back in the app, the hatched bar shows later blocks getting shorter to cover it.</li>
         <li>From the lock screen, choose <b>Keep going 5 min</b> without unlocking, or <b>Start break</b>.</li>
         <li>Leave a note about where you were. Next time, <b>Same as before</b> saves it in one tap.</li>
         <li>Plan the break: pick the 12-minute video shared from WhatsApp and see the warning. Shared videos carry their length.</li>
@@ -216,14 +228,14 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
     </div>
     <div class="controls" aria-label="Demo controls">
       <h2>Demo controls</h2>
-      <p class="small">These are not part of the design. Time runs faster so a 40-minute period lasts 40 seconds at 60×.</p>
+      <p class="small">These are not part of the design. Time runs faster so a 40-minute block lasts 40 seconds at 60×.</p>
       <div class="seg" role="group" aria-label="Time speed">
         <button data-speed="1" aria-pressed="false">1×</button>
         <button data-speed="60" aria-pressed="true">60×</button>
         <button data-speed="240" aria-pressed="false">240×</button>
       </div>
       <div class="ctl-row">
-        <button class="ctl" data-act="skip">Skip to end of this period</button>
+        <button class="ctl" data-act="skip">Skip to end of this block</button>
         <button class="ctl" data-act="restart">Restart</button>
       </div>
     </div>
@@ -260,7 +272,7 @@ function fresh() {
   const keep = S || {};
   return {
     view: "setup", preset: keep.preset || "decreasing", alert: keep.alert || "silent", task: keep.task || "Essay draft, section 3",
-    askBreak: keep.askBreak ?? true, askNote: keep.askNote ?? true, speed: keep.speed || 60,
+    askBreak: keep.askBreak ?? true, display: keep.display || "calm", peekUntil: 0, askNote: keep.askNote ?? true, speed: keep.speed || 60,
     plan: [], orig: [], idx: 0, remaining: 0, sim: 0, start: null, sheet: null, pendingExt: 0,
     notes: [], saved: [], pendingNote: null, purpose: null, msgWho: "", media: null, warnMedia: null,
     lastPurpose: null, lastWho: "",
@@ -287,6 +299,19 @@ const workNumber = (i) => S.plan.slice(0, i + 1).filter((s) => s.kind === "work"
 const breakNumber = (i) => S.plan.slice(0, i + 1).filter((s) => s.kind === "break").length;
 const workCount = () => S.plan.filter((s) => s.kind === "work").length;
 const isLastWork = () => !S.plan.slice(S.idx + 1).some((s) => s.kind === "work");
+// Calm display: rough time, so there is less to watch. Exact time on tap for a few seconds.
+const peeking = () => performance.now() < S.peekUntil;
+function calmLeft(secs) {
+  const m = secs / 60;
+  if (m > 10) return `About ${Math.round(m / 5) * 5} min left`;
+  if (m >= 1) return `About ${Math.round(m)} min left`;
+  return "Less than a minute";
+}
+const calmOver = (secs) => secs < 60 ? "Just over" : `About ${Math.round(secs / 60)} min over`;
+const exact = () => S.display === "exact" || peeking();
+const bigLeft = () => exact() ? mmss(S.remaining) : calmLeft(S.remaining);
+const bigOver = () => exact() ? "+" + mmss(S.over) : calmOver(S.over);
+const bigCls = () => "clock-big" + (exact() ? "" : " calm");
 const overMins = () => Math.max(1, Math.ceil(S.over / 60));
 
 function buildPlan(p) {
@@ -343,8 +368,9 @@ function shapeHTML(plan, opts = {}) {
       labels.push(`<span class="overlabel" style="flex:${overM} 1 0">+${overM}</span>`);
     }
   });
-  const legend = overM ? `<div class="shape-legend"><span><i class="key overkey"></i>Time over</span><span><i class="key shrinkkey"></i>Periods getting shorter</span></div>` : "";
-  return `<div data-live="shape"><div class="shape${overM ? " tall" : ""}" aria-hidden="true">${bars.join("")}</div><div class="shape-labels" aria-hidden="true">${labels.join("")}</div>${legend}</div>`;
+  const legend = overM ? `<div class="shape-legend"><span><i class="key overkey"></i>Time over</span><span><i class="key shrinkkey"></i>Later blocks getting shorter</span></div>` : "";
+  const summary = "Session plan: " + shown.map((s, i) => `${s.kind === "work" ? "focus" : "break"} ${s.mins} minutes${opts.live && i === S.idx ? " (now)" : ""}`).join(", ") + (overM ? `. ${overM} minutes over, later blocks shortened.` : ".");
+  return `<div data-live="shape" role="img" aria-label="${summary}"><div class="shape${overM ? " tall" : ""}" aria-hidden="true">${bars.join("")}</div><div class="shape-labels" aria-hidden="true">${labels.join("")}</div>${legend}</div>`;
 }
 
 function returnCard() {
@@ -371,7 +397,7 @@ function vSetup() {
       ${Object.entries(PRESETS).map(([k, v]) => `<button class="opt" data-act="preset" data-v="${k}" aria-pressed="${S.preset === k}"><strong>${v.name}</strong><span>${v.desc}</span></button>`).join("")}
     </div></div>
     ${shapeHTML(buildPlan(p))}
-    <div class="field"><div class="label">When a work period ends</div><div class="choice">
+    <div class="field"><div class="label">When a focus block ends</div><div class="choice">
       <button class="opt" data-act="alert" data-v="silent" aria-pressed="${S.alert === "silent"}"><strong>Wait until I look</strong><span>No buzz. Your lock screen shows the time over, with one soft nudge after 5 min.</span></button>
       <button class="opt" data-act="alert" data-v="quiet" aria-pressed="${S.alert === "quiet"}"><strong>Quiet vibration</strong><span>One short buzz</span></button>
       <button class="opt" data-act="alert" data-v="chime" aria-pressed="${S.alert === "chime"}"><strong>Soft chime</strong><span>A short sound</span></button>
@@ -379,6 +405,10 @@ function vSetup() {
     <div class="field"><div class="label">Questions at each break</div><div class="choice">
       ${toggle("askNote", "Ask where I left off", "One line or a voice note, shown when you come back")}
       ${toggle("askBreak", "Ask what the break is for", "Remembers your last answer")}
+    </div></div>
+    <div class="field"><div class="label">Show time as</div><div class="btn-row">
+      <button class="opt rough" data-act="display" data-v="calm" aria-pressed="${S.display === "calm"}"><strong>Calm</strong><span>About 25 min left</span></button>
+      <button class="opt rough" data-act="display" data-v="exact" aria-pressed="${S.display === "exact"}"><strong>Exact</strong><span class="num">24:37</span></button>
     </div></div>
     <div class="small">Session length ${Math.floor(mins / 60)} h ${mins % 60} min, with a fixed end.</div>
     <button class="btn btn-work" data-act="start">Start session</button>
@@ -388,25 +418,25 @@ function vSetup() {
 function vWork() {
   const s = seg();
   if (S.overtime) return `<div class="view overtime">
-    <div class="meta-row"><span>${esc(S.task)}</span><span class="chip">Work ${workNumber(S.idx)} of ${workCount()}</span></div>
+    <div class="meta-row"><span>${esc(S.task)}</span><span class="chip">Focus ${workNumber(S.idx)} of ${workCount()}</span></div>
     <div class="timer-block">
-      <div class="label">Period done · waiting for you</div>
-      <div class="clock-big" data-live="over" role="timer" aria-live="off">+${mmss(S.over)}</div>
-      <div class="meta-row"><span>over ${s.mins} min</span><span>Session ends <b class="num" data-live="end">${endClock()}</b></span></div>
+      <div class="label">Block done · no rush</div>
+      <button class="${bigCls()} tap" data-act="peek" data-live="bigover" aria-label="Show exact time">${bigOver()}</button>
+      <div class="meta-row"><span>Planned ${s.mins} min</span><span>Session ends <b class="num" data-live="end">${endClock()}</b></span></div>
     </div>
     ${shapeHTML(S.plan, { live: true })}
-    <p class="lead">No alarm went off. Finish your thought. The time over comes out of the later periods marked above.</p>
+    <p class="lead">No alarm went off. Finish your thought. Your later blocks get a bit shorter, so you still finish on time.</p>
     <p class="small" data-live="nudge">${S.nudged ? "One soft nudge sent at 5 min over." : "A single soft nudge comes at 5 min over."}</p>
     <div class="spacer"></div>
     <button class="btn btn-ghost demo" data-act="glance">Glance at phone <span class="small">(demo)</span></button>
   </div>`;
   return `<div class="view">
-    <div class="meta-row"><span>${esc(S.task)}</span><span class="chip">Work ${workNumber(S.idx)} of ${workCount()}</span></div>
+    <div class="meta-row"><span>${esc(S.task)}</span><span class="chip">Focus ${workNumber(S.idx)} of ${workCount()}</span></div>
     ${returnCard()}
     <div class="timer-block">
-      <div class="label">Focus</div>
-      <div class="clock-big" data-live="remaining" role="timer" aria-live="off">${mmss(S.remaining)}</div>
-      <div class="meta-row"><span>of ${s.mins} min</span><span>Session ends <b class="num" data-live="end">${endClock()}</b></span></div>
+      <div class="label">Focus${S.display === "calm" ? ' <span class="hint">· tap for exact time</span>' : ""}</div>
+      <button class="${bigCls()} tap" data-act="peek" data-live="bigleft" aria-label="Show exact time">${bigLeft()}</button>
+      <div class="meta-row"><span>${s.mins}-min block</span><span>Session ends <b class="num" data-live="end">${endClock()}</b></span></div>
     </div>
     ${shapeHTML(S.plan, { live: true })}
     <div class="spacer"></div>
@@ -422,9 +452,9 @@ function vAway() {
   return `<div class="view">
     <div class="meta-row"><span>${esc(S.task)}</span><span class="chip">Away</span></div>
     <h2>You stepped away</h2>
-    <p class="lead">Your work period keeps running. Your note will be waiting when you come back.</p>
+    <p class="lead">Your focus block keeps running. Your note will be waiting when you come back.</p>
     <div class="card"><div class="row"><span class="label">Away for</span><b class="num" data-live="away">${mmss(S.away.secs)}</b></div>
-      <div class="row"><span class="label">${S.overtime ? "Over the period by" : "Work period left"}</span><b class="num" data-live="${S.overtime ? "over" : "remaining"}">${S.overtime ? "+" + mmss(S.over) : mmss(S.remaining)}</b></div></div>
+      <div class="row"><span class="label">${S.overtime ? "Over the block by" : "Focus block left"}</span><b class="num" data-live="${S.overtime ? "over" : "remaining"}">${S.overtime ? "+" + mmss(S.over) : mmss(S.remaining)}</b></div></div>
     <div class="spacer"></div>
     <button class="btn btn-work" data-act="back-from-away">I'm back</button>
   </div>`;
@@ -446,7 +476,7 @@ function vBreakPlan() {
     const m = S.warnMedia, over = m.len - S.remaining;
     warn = `<div class="card warn" role="alert">
       <strong>This is longer than your break</strong>
-      <div class="small">${m.title} is <span class="num">${mmss(m.len)}</span> and your break has <span class="num" data-live="remaining">${mmss(S.remaining)}</span> left. It would run about ${Math.ceil(over / 60)} min into your next work period.</div>
+      <div class="small">${m.title} is <span class="num">${mmss(m.len)}</span> and your break has <span class="num" data-live="remaining">${mmss(S.remaining)}</span> left. It would run about ${Math.ceil(over / 60)} min into your next focus block.</div>
       <div class="choice">
         <button class="btn btn-break" data-act="save-later">Save it for after the session</button>
         <button class="btn btn-ghost" data-act="watch-anyway">Watch it anyway</button>
@@ -487,7 +517,7 @@ function vBreak() {
   return `<div class="view break-mode">
     <div class="meta-row"><span>${esc(purposeLine())}</span><span class="chip">Break ${breakNumber(S.idx)}</span></div>
     <div class="timer-block"><div class="label">Break left</div>
-      <div class="clock-big" style="color:var(--break)" data-live="remaining" role="timer">${mmss(S.remaining)}</div>
+      <button class="${bigCls()} tap" style="color:var(--break)" data-act="peek" data-live="bigleft" aria-label="Show exact time">${bigLeft()}</button>
       <div class="meta-row"><span>Back to work at <b class="num" data-live="back-at">${clockAt(S.sim + S.remaining)}</b></span></div></div>
     ${shapeHTML(S.plan, { live: true })}
     ${mediaCard}${note}
@@ -506,20 +536,20 @@ function vLock() {
   const s = seg();
   let live;
   if (s.kind === "break") {
-    live = `<div class="row"><span class="dim">Break · ${esc(purposeLine())}</span><span class="big brk" data-live="remaining">${mmss(S.remaining)}</span></div>
+    live = `<div class="row"><span class="dim">Break · ${esc(purposeLine())}</span><span class="big brk" data-live="bigleft">${bigLeft()}</span></div>
       <div class="progress"><i data-live="bar" style="width:${(1 - S.remaining / (s.mins * 60)) * 100}%"></i></div>
       <div class="dim">No need to unlock to check the time</div>`;
   } else if (S.overtime) {
     const canKeep = !!borrow(borrowUpTo(S.plan, S.idx, overMins()), S.idx, 5);
     const next = S.plan[S.idx + 1];
-    live = `<div class="row"><span class="dim">Work ${workNumber(S.idx)} done · ${esc(S.task)}</span><span class="big wrk" data-live="over">+${mmss(S.over)}</span></div>
-      <div class="dim">Over by this much. It comes out of later periods.</div>
+    live = `<div class="row"><span class="dim">Focus ${workNumber(S.idx)} done · ${esc(S.task)}</span><span class="big wrk" data-live="bigover">${bigOver()}</span></div>
+      <div class="dim">Your later blocks get a bit shorter to keep your end time.</div>
       <div class="live-actions">
         ${next ? `<button data-act="lock-break">Start ${next.mins}-min break</button>` : `<button data-act="lock-finish">Finish session</button>`}
         ${next ? `<button data-act="lock-keep" ${canKeep ? "" : "disabled"}>Keep going 5 min</button>` : ""}
       </div>`;
   } else {
-    live = `<div class="row"><span class="dim">Focus · ${esc(S.task)}</span><span class="big wrk" data-live="remaining">${mmss(S.remaining)}</span></div>
+    live = `<div class="row"><span class="dim">Focus · ${esc(S.task)}</span><span class="big wrk" data-live="bigleft">${bigLeft()}</span></div>
       <div class="progress wrk"><i data-live="bar" style="width:${(1 - S.remaining / (s.mins * 60)) * 100}%"></i></div>
       <div class="dim">Session ends <span class="num" data-live="end">${endClock()}</span></div>`;
   }
@@ -533,12 +563,12 @@ function vLock() {
 
 function timeline() {
   return S.plan.map((s, i) => {
-    const name = s.kind === "work" ? `Work ${workNumber(i)}` : `Break ${breakNumber(i)}`;
+    const name = s.kind === "work" ? `Focus ${workNumber(i)}` : `Break ${breakNumber(i)}`;
     const diff = s.mins - S.orig[i].mins;
     let note = "as planned";
     if (S.early.has(i)) note = "ended early";
     else if (diff > 0) note = `${diff} min longer`;
-    else if (diff < 0) note = `${-diff} min shorter, given to earlier periods`;
+    else if (diff < 0) note = `${-diff} min shorter, to keep your end time`;
     return `<li class="tl ${s.kind}"><span>${name}</span><span class="num">${s.mins} min</span><span class="small">${note}</span></li>`;
   }).join("");
 }
@@ -552,7 +582,7 @@ function vSummary() {
     ${S.notes.length ? `<div class="field"><div class="label">Your notes</div><ul class="plain">${S.notes.map((n) => `<li><span class="num small">${n.at}</span> ${esc(n.text)}</li>`).join("")}</ul></div>` : ""}
     <div class="field"><div class="label">Did the timer fit today?</div>
       <div class="btn-row">${Object.entries(FIT).map(([k, v]) => `<button class="opt rough" data-act="fit" data-v="${k}" aria-pressed="${S.fit === k}"><strong>${v}</strong></button>`).join("")}</div>
-      ${S.fit ? `<p class="small">${S.fit === "rigid" ? "Next time we'll suggest a longer first period." : S.fit === "loose" ? "Next time we'll suggest the quiet vibration." : "We'll keep the same setup."} You can change it before you start.</p>` : ""}
+      ${S.fit ? `<p class="small">${S.fit === "rigid" ? "Next time we'll suggest a longer first block." : S.fit === "loose" ? "Next time we'll suggest the quiet vibration." : "We'll keep the same setup."} You can change it before you start.</p>` : ""}
     </div>
     <button class="btn btn-work" data-act="restart">Start another session</button>
   </div>`;
@@ -561,28 +591,28 @@ function vSummary() {
 /* ---------- Sheets ---------- */
 function shWorkEnd() {
   const s = seg(), last = isLastWork();
-  const overLine = S.justOver ? `<p>You kept going ${S.justOver} min past the timer. That time came out of later work periods.</p>` : "";
+  const overLine = S.justOver ? `<p>You kept going ${S.justOver} min past the timer. Your later blocks are a bit shorter, so you still finish on time.</p>` : "";
   if (last) return `<div class="sheet"><div class="grab"></div>
-    <h3>That was the last work period</h3>${overLine}
+    <h3>That was your last focus block</h3>${overLine}
     <p>Your session ends here, as planned. You can keep working without the timer if you're mid-thought.</p>
     <button class="btn btn-work" data-act="finish">Finish session</button></div>`;
   const next = S.plan[S.idx + 1];
   const can5 = !!borrow(S.plan, S.idx, 5), can10 = !!borrow(S.plan, S.idx, 10);
   return `<div class="sheet"><div class="grab"></div>
-    <h3>Work period done</h3>${overLine}
-    <p>You've focused for ${s.mins} min. Take your ${next.mins}-minute break, or keep going if you're mid-thought.</p>
+    <h3>Focus block done</h3>${overLine}
+    <p>You've focused for ${s.mins} min. Take your ${next.mins}-minute break when you're ready, or keep going if you're mid-thought.</p>
     <button class="btn btn-work" data-act="start-break">Start ${next.mins}-min break</button>
     <div class="btn-row">
       <button class="btn btn-ghost" data-act="ext" data-v="5" ${can5 ? "" : "disabled"}>+5 min</button>
       <button class="btn btn-ghost" data-act="ext" data-v="10" ${can10 ? "" : "disabled"}>+10 min</button>
     </div>
-    <p class="small">Extra time comes out of later work periods, so your session still ends at ${endClock()}.</p></div>`;
+    <p class="small">Your later blocks get a bit shorter, so you still finish at ${endClock()}.</p></div>`;
 }
 
 function shExtend() {
   const m = S.pendingExt, after = borrow(S.plan, S.idx, m);
   const changes = [];
-  after.forEach((s, i) => { if (i > S.idx && s.mins !== S.plan[i].mins) changes.push(`Work ${workNumber(i)}: ${S.plan[i].mins} → ${s.mins} min`); });
+  after.forEach((s, i) => { if (i > S.idx && s.mins !== S.plan[i].mins) changes.push(`Focus block ${workNumber(i)}: ${S.plan[i].mins} → ${s.mins} min`); });
   return `<div class="sheet"><div class="grab"></div>
     <h3>Keep going for ${m} more minutes?</h3>
     <div class="compare">
@@ -610,12 +640,28 @@ function shBreakEnd() {
   const next = S.plan[S.idx + 1];
   return `<div class="sheet break-mode"><div class="grab"></div>
     <h3>Break's over</h3>
-    <p>Next up: ${next.mins} min of work${workNumber(S.idx + 1) === workCount() ? ", the last period" : ""}.</p>
+    <p>Next up: ${next.mins} min of focus${workNumber(S.idx + 1) === workCount() ? ", your last block" : ""}.</p>
     ${note}
     <button class="btn btn-work" data-act="back-to-work">Back to work</button>
     <button class="btn btn-ghost" data-act="break-more" ${can ? "" : "disabled"}>2 more minutes</button>
-    <p class="small">${S.breakExtended ? "You've already taken extra time this break." : "Extra minutes come out of the next work period."}</p></div>`;
+    <p class="small">${S.breakExtended ? "You've already taken extra time this break." : "Extra minutes come off your next focus block."}</p></div>`;
 }
+
+/* ---------- Undo ---------- */
+const UNDO_MS = 6000;
+function snapshot(label) {
+  const { undo, ...rest } = S;
+  S.undo = { snap: structuredClone(rest), label, until: performance.now() + UNDO_MS };
+  setTimeout(() => { if (S.undo && performance.now() >= S.undo.until) { S.undo = null; render(); } }, UNDO_MS + 50);
+}
+function undo() {
+  const snap = S.undo.snap, lapsed = S.sim - snap.sim; // time kept running while the toast was up
+  S = snap; S.undo = null; S.sheet = null;
+  S.sim += lapsed; S.remaining = Math.max(1, S.remaining - lapsed);
+  if (S.plan[S.idx].kind === "work") S.focusSecs += lapsed;
+  S.announce = "Undone."; render();
+}
+const toastHTML = () => S.undo ? `<div class="toast" role="status"><span>${S.undo.label}</span><button data-act="undo">Undo</button></div>` : "";
 
 /* ---------- Render ---------- */
 function render() {
@@ -627,6 +673,8 @@ function render() {
   if (S.view === "lock") html += vLock();
   const sheets = { "work-end": shWorkEnd, extend: shExtend, "handoff-break": () => shHandoff("break"), "handoff-away": () => shHandoff("away"), "break-end": shBreakEnd };
   if (S.sheet) html += `<div class="scrim">${sheets[S.sheet]()}</div>`;
+  html += toastHTML();
+  html += `<div class="sr-only" aria-live="polite">${esc(S.announce || "")}</div>`;
   $("#screen").innerHTML = html;
   document.querySelectorAll("[data-speed]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.speed === S.speed)));
 }
@@ -635,12 +683,14 @@ let lastOverM = 0;
 function updateLive() {
   const set = (k, v) => document.querySelectorAll(`[data-live="${k}"]`).forEach((el) => { el.textContent = v; });
   set("remaining", mmss(S.remaining));
+  set("bigleft", bigLeft());
+  document.querySelectorAll("button.clock-big").forEach((el) => { el.className = bigCls() + " tap"; });
   set("clock", nowClock());
   if (S.start) { set("end", endClock()); set("back-at", clockAt(S.sim + S.remaining)); }
   if (S.away) set("away", mmss(S.away.secs));
   const s = seg();
   if (S.overtime) {
-    set("over", "+" + mmss(S.over));
+    set("over", "+" + mmss(S.over)); set("bigover", bigOver());
     if (S.nudged) set("nudge", "One soft nudge sent at 5 min over.");
     if (overMins() !== lastOverM) { // redraw the bar only when the borrowed minutes change
       lastOverM = overMins();
@@ -696,15 +746,16 @@ function notify(force) {
 
 function segmentEnd() {
   if (seg().kind === "work" && S.alert === "silent") {
-    S.overtime = true; S.over = 0; S.nudged = false; lastOverM = 0; render(); return;
+    S.overtime = true; S.over = 0; S.nudged = false; lastOverM = 0;
+    S.announce = "Focus block done. No rush, take a break when you're ready."; render(); return;
   }
   notify(seg().kind === "break"); // break ends always get a soft signal, as P1 asked
   if (seg().kind === "work") {
     if (S.view === "away") { if (S.pendingNote) S.pendingNote.away = S.away.secs; S.away = null; }
     if (S.view !== "lock") S.view = "work";
-    S.sheet = "work-end";
+    S.sheet = "work-end"; S.announce = "Focus block done.";
   } else {
-    S.sheet = "break-end";
+    S.sheet = "break-end"; S.announce = "Break's over.";
     if (S.view === "break-plan") S.view = "break";
   }
   render();
@@ -807,6 +858,7 @@ document.addEventListener("click", (e) => {
     case "sheet-back": S.sheet = "work-end"; render(); break;
     case "start-break": startBreakFlow(); break;
     case "end-work":
+      snapshot("Break started early.");
       S.early.add(S.idx); S.endSim -= S.remaining;
       S.plan[S.idx].mins = Math.max(1, Math.round(S.plan[S.idx].mins - S.remaining / 60)); S.remaining = 0;
       if (isLastWork()) { S.sheet = "work-end"; render(); break; }
@@ -836,7 +888,12 @@ document.addEventListener("click", (e) => {
     case "watch-anyway": S.warnMedia = null; render(); break;
     case "skip-plan": S.purpose = "rest"; S.view = "break"; render(); break;
     case "begin-break": if (S.media) S.media.playing = true; S.view = "break"; render(); break;
-    case "back-to-work": backToWork(); break;
+    case "back-to-work":
+      if (!S.sheet && S.remaining > 0) snapshot("Break ended early.");
+      backToWork(); break;
+    case "undo": if (S.undo) undo(); break;
+    case "peek": if (S.display === "calm") { S.peekUntil = performance.now() + 4000; updateLive(); setTimeout(updateLive, 4100); } break;
+    case "display": S.display = v; render(); break;
     case "break-more": {
       const p = borrow(S.plan, S.idx, 2); if (!p) break;
       S.plan = p; S.remaining += 120; S.breakExtended = true; S.sheet = null; render(); break;
