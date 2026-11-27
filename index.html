@@ -111,8 +111,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--work); outl
 .clock-big.tap { background: none; border: 0; padding: 0; text-align: left; color: inherit; width: fit-content; }
 .overtime .clock-big.tap { color: var(--muted); }
 .clock-big.calm { font-family: var(--font-ui); font-size: 34px; letter-spacing: -0.02em; line-height: 1.1; font-weight: 600; }
-.live .big { font-family: var(--font-ui); font-size: 18px; white-space: nowrap; text-align: right; }
-.live .row { gap: 10px; }
 .hint { text-transform: none; letter-spacing: 0; font-weight: 400; }
 .opt.rough span { font-size: 12px; }
 .toast { position: absolute; left: 12px; right: 12px; bottom: 16px; z-index: 8; display: flex; justify-content: space-between; align-items: center; gap: 12px;
@@ -187,8 +185,8 @@ li.tl.break { border-left-color: var(--break); }
 .lock .time { font-family: var(--font-num); font-size: 64px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
 .lock .date { opacity: 0.75; font-size: 14px; }
 .live { margin-top: 28px; width: 100%; border-radius: 20px; background: rgba(255,255,255,0.09); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; color: var(--lock-ink); }
-.live .row { display: flex; justify-content: space-between; align-items: baseline; }
-.live .big { font-family: var(--font-num); font-size: 26px; font-weight: 600; color: var(--break); }
+.live .row { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.live .big { font-family: var(--font-ui); font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 600; line-height: 1.15; color: var(--break); overflow-wrap: anywhere; }
 .live .progress { background: rgba(255,255,255,0.15); }
 .lock .unlock { margin-top: auto; background: transparent; border: 0; color: var(--lock-ink); opacity: 0.7; font-size: 14px; }
 
