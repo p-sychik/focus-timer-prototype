@@ -275,7 +275,7 @@ function fresh() {
     notes: [], saved: [], pendingNote: null, purpose: null, msgWho: "", media: null, warnMedia: null,
     lastPurpose: null, lastWho: "",
     breakExtended: false, away: null, focusSecs: 0, recording: false, draft: "",
-    endSim: 0, over: 0, overtime: false, nudged: false, justOver: 0, early: new Set(), fit: null
+    endSim: 0, planning: false, planDebt: 0, over: 0, overtime: false, nudged: false, justOver: 0, early: new Set(), fit: null
   };
 }
 S = fresh();
@@ -483,9 +483,9 @@ function vBreakPlan() {
   const remembered = S.lastPurpose && S.purpose === S.lastPurpose ? `<p class="small">Picked from your last break. Tap another to change it.</p>` : "";
   const canStart = S.purpose && !(S.purpose === "watch" && (!S.media || S.warnMedia));
   return `<div class="view break-mode">
-    <div class="meta-row"><span>Break ${breakNumber(S.idx)}</span><span class="chip num" data-live="remaining">${mmss(S.remaining)}</span></div>
+    <div class="meta-row"><span>Break ${breakNumber(S.idx)}</span><span class="chip">${seg().mins} min, not started</span></div>
     <h2>What's this break for?</h2>
-    <p class="lead">Giving the break a purpose gives it an end.</p>
+    <p class="lead">Giving the break a purpose gives it an end. Your break starts when you tap Start break, so planning doesn't use it up.</p>
     <div class="choice">${PURPOSES.map((p) => `<button class="opt" data-act="purpose" data-v="${p.id}" aria-pressed="${S.purpose === p.id}"><strong>${p.name}</strong><span>${p.desc}</span></button>`).join("")}</div>
     ${remembered}${media}${who}${warn}
     <div class="spacer"></div>
@@ -710,6 +710,10 @@ function updateLive() {
 let last = performance.now();
 setInterval(() => {
   const now = performance.now(), dt = (now - last) / 1000 * S.speed; last = now;
+  // Planning a break (note + purpose) does not use break time. It comes off the next focus block instead.
+  if (S.planning && (S.sheet === "handoff-break" || S.view === "break-plan")) {
+    S.sim += dt; S.planDebt += dt; updateLive(); return;
+  }
   const running = ["work", "away", "break-plan", "break", "lock"].includes(S.view) && !S.sheet;
   if (!running) return;
   if (S.overtime) {
@@ -774,7 +778,7 @@ function glance() { S.view = "lock"; render(); }
 function unlockToPrompt() { foldOver(); S.view = "work"; S.sheet = "work-end"; render(); }
 
 function startBreakFlow() {
-  S.justOver = 0;
+  S.justOver = 0; S.planning = true;
   if (S.askNote) { S.sheet = "handoff-break"; S.view = "work"; render(); setTimeout(() => $("#note") && $("#note").focus(), 50); }
   else saveHandoff("break", "");
 }
@@ -782,7 +786,7 @@ function startBreakFlow() {
 function enterBreak() {
   goTo(S.idx + 1); S.breakExtended = false; S.media = null; S.warnMedia = null;
   if (S.askBreak) { S.purpose = S.lastPurpose; S.msgWho = S.lastWho; S.view = "break-plan"; }
-  else { S.purpose = "rest"; S.view = "break"; }
+  else { S.purpose = "rest"; S.view = "break"; S.planning = false; }
 }
 
 function backToWork() {
@@ -791,7 +795,9 @@ function backToWork() {
   if (S.pendingNote) S.pendingNote.away = brk.mins * 60 - S.remaining;
   if (S.purpose && S.purpose !== "rest") { S.lastPurpose = S.purpose; S.lastWho = S.msgWho; }
   S.sheet = null; S.purpose = null; S.media = null; S.warnMedia = null; S.msgWho = "";
-  goTo(S.idx + 1); S.view = "work"; render();
+  goTo(S.idx + 1); S.view = "work";
+  if (S.planDebt > 0) { S.remaining = Math.max(60, S.remaining - S.planDebt); S.planDebt = 0; }
+  render();
 }
 
 function saveHandoff(ctx, text) {
@@ -833,7 +839,7 @@ document.addEventListener("click", (e) => {
       goTo(0); S.view = "work"; render(); break;
     case "skip":
       if (S.overtime && !S.sheet) { const jump = Math.max(0, NUDGE_AFTER - 1 - S.over); S.sim += jump; S.focusSecs += jump; S.over = Math.max(S.over, NUDGE_AFTER - 1); break; }
-      if (["work", "away", "break-plan", "break", "lock"].includes(S.view) && !S.sheet) { if (seg().kind === "work") S.focusSecs += S.remaining; S.sim += S.remaining - 0.01; S.remaining = 0.01; }
+      if (["work", "away", "break", "lock"].includes(S.view) && !S.sheet && !S.planning) { if (seg().kind === "work") S.focusSecs += S.remaining; S.sim += S.remaining - 0.01; S.remaining = 0.01; }
       break;
     case "restart": S = fresh(); render(); break;
     case "glance": glance(); break;
@@ -884,8 +890,8 @@ document.addEventListener("click", (e) => {
     case "save-later":
       S.saved.push(S.warnMedia); S.media = null; S.warnMedia = null; S.purpose = null; render(); break;
     case "watch-anyway": S.warnMedia = null; render(); break;
-    case "skip-plan": S.purpose = "rest"; S.view = "break"; render(); break;
-    case "begin-break": if (S.media) S.media.playing = true; S.view = "break"; render(); break;
+    case "skip-plan": S.purpose = "rest"; S.view = "break"; S.planning = false; render(); break;
+    case "begin-break": if (S.media) S.media.playing = true; S.view = "break"; S.planning = false; render(); break;
     case "back-to-work":
       if (!S.sheet && S.remaining > 0) snapshot("Break ended early.");
       backToWork(); break;
