@@ -219,7 +219,7 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
         <li>When the block ends, the time over counts up. Back in the app, the hatched bar shows later blocks getting shorter to cover it.</li>
         <li>From the lock screen, choose <b>Keep going 5 min</b> without unlocking, or <b>Start break</b>.</li>
         <li>Note where you stopped in your work. Next time, <b>Same as before</b> saves it in one tap.</li>
-        <li>Plan the break: pick the 12-minute video shared from WhatsApp and see the warning. Shared videos carry their length.</li>
+        <li>Plan the break: pick the 12-minute video John shared on WhatsApp and see the warning. Shared videos carry their length.</li>
         <li>When the break ends, go back to work and find your note waiting. Your break purpose is remembered next time.</li>
         <li>At the end, the summary shows a plain timeline and asks whether the timer fit.</li>
       </ol>
@@ -251,10 +251,10 @@ const PRESETS = {
 };
 // Videos the student shared to the app from the system share sheet (simulated). The share carries the length.
 const SHARED = [
-  { id: "m1", title: "Video Sam sent you", src: "Shared from WhatsApp", len: 12 * 60 + 40 },
+  { id: "m1", title: "Video John sent you", src: "Shared from WhatsApp", len: 12 * 60 + 40 },
   { id: "m2", title: "Match highlights", src: "Shared from YouTube", len: 4 * 60 + 10 }
 ];
-const ROUGH = [2, 5, 15]; // manual "roughly how long" choices, in minutes
+const ROUGH = [2, 5, 10, 15]; // manual "roughly how long" choices, in minutes
 const PURPOSES = [
   { id: "watch", name: "Watch something", desc: "Share it here first so you know how long it is" },
   { id: "msg", name: "Reply to messages", desc: "Name who, so it has an end" },
