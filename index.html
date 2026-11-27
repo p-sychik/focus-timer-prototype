@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}
+</style>
+<title>Finishing the Thought</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: guide column for markers on the left, phone stage on the right; stacks on phones */
+:root {
+  --ground: #E6EBE9;
+  --surface: #FBFCFB;
+  --raised: #FFFFFF;
+  --ink: #14201C;
+  --muted: #5A6A64;
+  --line: #D2DBD7;
+  --work: #1E6B5C;
+  --work-soft: #DCEDE8;
+  --break: #A85A16;
+  --break-soft: #F6E5D3;
+  --on-accent: #FFFFFF;
+  --bezel: #1A2320;
+  --scrim: rgba(12, 20, 17, 0.45);
+  --lock-bg: #12201C;
+  --lock-ink: #EEF4F1;
+  --font-ui: "Instrument Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-num: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #0D1311; --surface: #151C1A; --raised: #1C2522; --ink: #E3ECE8; --muted: #93A49D;
+    --line: #2B3633; --work: #52B9A1; --work-soft: #1A3430; --break: #E2A262; --break-soft: #3A2A1A;
+    --on-accent: #0D1311; --bezel: #050807; --scrim: rgba(0, 0, 0, 0.55); --lock-bg: #08100D; --lock-ink: #E3ECE8;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #0D1311; --surface: #151C1A; --raised: #1C2522; --ink: #E3ECE8; --muted: #93A49D;
+  --line: #2B3633; --work: #52B9A1; --work-soft: #1A3430; --break: #E2A262; --break-soft: #3A2A1A;
+  --on-accent: #0D1311; --bezel: #050807; --scrim: rgba(0, 0, 0, 0.55); --lock-bg: #08100D; --lock-ink: #E3ECE8;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--ground); color: var(--ink); font-family: var(--font-ui); font-size: 15px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--work); outline-offset: 2px; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+.layout {
+  max-width: 1040px; margin: 0 auto; padding-block: 32px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 48px; align-items: start;
+}
+.guide { display: flex; flex-direction: column; gap: 20px; min-width: 0; max-width: 60ch; }
+.guide h1 { font-size: 30px; line-height: 1.1; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+.guide p { margin: 0; color: var(--muted); }
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--work); font-weight: 600; }
+.steps { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; }
+.steps li::marker { color: var(--work); font-family: var(--font-num); }
+.controls { border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+.controls h2 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; width: fit-content; }
+.seg button { border: 0; background: transparent; padding: 6px 12px; font-size: 13px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+.ctl-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.ctl { border: 1px solid var(--line); background: var(--raised); border-radius: 8px; padding: 6px 12px; font-size: 13px; }
+.small { font-size: 12.5px; color: var(--muted); }
+
+/* Phone */
+.stage { display: flex; justify-content: center; }
+.phone { width: 360px; height: 740px; background: var(--bezel); border-radius: 44px; padding: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.18); }
+.phone.buzz { animation: buzz 0.45s ease-in-out 2; }
+@keyframes buzz { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { .phone.buzz, .shape .s.overblock { animation: none; } * { transition: none !important; } }
+.screen { position: relative; width: 100%; height: 100%; background: var(--surface); border-radius: 33px; overflow: hidden; display: flex; flex-direction: column; }
+.statusbar { display: flex; justify-content: space-between; padding: 12px 24px 4px; font-size: 13px; font-weight: 600; }
+.view { flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 12px 20px 20px; overflow-y: auto; min-height: 0; }
+.view h2 { margin: 0; font-size: 22px; line-height: 1.2; text-wrap: balance; }
+.view .lead { margin: 0; color: var(--muted); font-size: 14px; }
+.label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+.spacer { flex: 1; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.input { width: 100%; border: 1px solid var(--line); background: var(--raised); color: var(--ink); border-radius: 10px; padding: 10px 12px; font: inherit; }
+.choice { display: flex; flex-direction: column; gap: 8px; }
+.opt { text-align: left; border: 1px solid var(--line); background: var(--raised); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.opt strong { font-weight: 600; }
+.opt span { font-size: 13px; color: var(--muted); }
+.opt[aria-pressed="true"] { border-color: var(--work); box-shadow: inset 0 0 0 1px var(--work); background: var(--work-soft); }
+.break-mode .opt[aria-pressed="true"] { border-color: var(--break); box-shadow: inset 0 0 0 1px var(--break); background: var(--break-soft); }
+
+.btn { border: 0; border-radius: 14px; padding: 13px 16px; font-weight: 600; font-size: 15px; width: 100%; }
+.btn-work { background: var(--work); color: var(--on-accent); }
+.btn-break { background: var(--break); color: var(--on-accent); }
+.btn-ghost { background: transparent; border: 1px solid var(--line); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-row { display: flex; gap: 8px; }
+.btn-row .btn { flex: 1; }
+
+.clock-big { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 64px; font-weight: 600; line-height: 1; letter-spacing: -0.03em; }
+.overtime .clock-big { color: var(--muted); }
+.shape.tall { height: 22px; }
+.shape .s.overblock { min-width: 22px; background: repeating-linear-gradient(45deg, var(--ink) 0 3px, transparent 3px 7px); border: 1.5px solid var(--ink); animation: grow 1.6s ease-in-out infinite alternate; }
+@keyframes grow { from { opacity: 0.65; } to { opacity: 1; } }
+.shape-labels span.overlabel { min-width: 22px; color: var(--ink); font-weight: 700; }
+.shape-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; font-size: 11.5px; color: var(--muted); }
+.shape-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.key { display: inline-block; width: 14px; height: 10px; border-radius: 2px; }
+.overkey { background: repeating-linear-gradient(45deg, var(--ink) 0 2px, transparent 2px 5px); border: 1px solid var(--ink); }
+.shrinkkey { background: var(--work-soft); outline: 1px dashed var(--work); }
+.shape .s.shrunk { outline: 1.5px dashed var(--work); outline-offset: 1px; }
+.shape-labels span.shrunk { color: var(--work); font-weight: 600; }
+.opt.rough { flex: 1; align-items: center; }
+.live .dim { opacity: .75; font-size: 12.5px; }
+.live .big.brk { color: var(--break); }
+.live .big.wrk { color: var(--work); }
+.live .progress.wrk > i { background: var(--work); }
+.live-actions { display: flex; gap: 8px; }
+.live-actions button { flex: 1; border: 0; border-radius: 12px; padding: 10px 8px; background: rgba(255,255,255,0.16); color: var(--lock-ink); font-weight: 600; font-size: 13.5px; }
+.live-actions button:disabled { opacity: .4; cursor: not-allowed; }
+li.tl { display: grid; grid-template-columns: 5.5em 4em minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 6px 0 6px 10px; border-left: 3px solid var(--work); }
+li.tl.break { border-left-color: var(--break); }
+.overtime .timer-block .label { color: var(--work); }
+.demo { border-style: dashed; }
+.timer-block { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; }
+.meta-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
+.chip { display: inline-block; font-size: 12px; padding: 3px 8px; border-radius: 999px; background: var(--work-soft); color: var(--work); font-weight: 600; }
+.break-mode .chip { background: var(--break-soft); color: var(--break); }
+
+/* Session shape: one bar per segment, width = minutes */
+.shape { display: flex; gap: 3px; height: 14px; }
+.shape .s { border-radius: 3px; position: relative; overflow: hidden; min-width: 4px; }
+.shape .s.work { background: var(--work-soft); }
+.shape .s.break { background: var(--break-soft); }
+.shape .s.done.work { background: var(--work); opacity: 0.35; }
+.shape .s.done.break { background: var(--break); opacity: 0.35; }
+.shape .s.now { outline: 2px solid var(--ink); outline-offset: 1px; }
+.shape .fill { position: absolute; inset: 0 auto 0 0; }
+.shape .s.work .fill { background: var(--work); }
+.shape .s.break .fill { background: var(--break); }
+.shape-labels { display: flex; gap: 3px; font-size: 10.5px; color: var(--muted); font-family: var(--font-num); }
+.shape-labels span { text-align: center; min-width: 4px; overflow: hidden; }
+
+.card { border: 1px solid var(--line); background: var(--raised); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.card.note { border-left: 4px solid var(--work); }
+.card.warn { border-color: var(--break); background: var(--break-soft); }
+.card .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.x { border: 0; background: transparent; font-size: 13px; color: var(--muted); padding: 2px 4px; }
+.progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.progress > i { display: block; height: 100%; background: var(--break); width: 0; }
+
+/* Sheets */
+.scrim { position: absolute; inset: 0; background: var(--scrim); display: flex; align-items: flex-end; z-index: 5; }
+.sheet { width: 100%; background: var(--surface); border-radius: 24px 24px 0 0; padding: 20px 20px 24px; display: flex; flex-direction: column; gap: 14px; max-height: 92%; overflow-y: auto; }
+.sheet h3 { margin: 0; font-size: 20px; text-wrap: balance; }
+.sheet p { margin: 0; color: var(--muted); font-size: 14px; }
+.grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); align-self: center; }
+.compare { display: flex; flex-direction: column; gap: 8px; }
+.mic { display: flex; align-items: center; gap: 10px; border: 1px dashed var(--line); border-radius: 10px; padding: 8px 12px; background: transparent; font-size: 14px; color: var(--muted); }
+.mic .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+.mic.rec .dot { background: #C0392B; animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: 0.3; } }
+
+/* Lock screen */
+.lock { position: absolute; inset: 0; background: var(--lock-bg); color: var(--lock-ink); display: flex; flex-direction: column; align-items: center; padding: 56px 18px 28px; gap: 6px; z-index: 4; }
+.lock .time { font-family: var(--font-num); font-size: 64px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+.lock .date { opacity: 0.75; font-size: 14px; }
+.live { margin-top: 28px; width: 100%; border-radius: 20px; background: rgba(255,255,255,0.09); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; color: var(--lock-ink); }
+.live .row { display: flex; justify-content: space-between; align-items: baseline; }
+.live .big { font-family: var(--font-num); font-size: 26px; font-weight: 600; color: var(--break); }
+.live .progress { background: rgba(255,255,255,0.15); }
+.lock .unlock { margin-top: auto; background: transparent; border: 0; color: var(--lock-ink); opacity: 0.7; font-size: 14px; }
+
+.stat { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.stat b { font-family: var(--font-num); font-weight: 600; }
+ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+
+@media (max-width: 820px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 16px; }
+  .stage { order: -1; }
+}
+@media (max-width: 420px) {
+  .phone { width: 100%; height: 700px; padding: 0; border-radius: 24px; background: transparent; box-shadow: none; }
+  .screen { border-radius: 24px; border: 1px solid var(--line); }
+}
+</style>
+
+</head>
+<body>
+<div class="layout">
+  <section class="guide" aria-label="About this prototype">
+    <div class="eyebrow">HCI Coursework 2 prototype</div>
+    <h1>Finishing the Thought</h1>
+    <p>A decreasing focus timer for students. Work periods end softly instead of cutting you off, breaks have a clear shape and ending, and the app hands you back your place when you return.</p>
+    <div class="field">
+      <div class="label">Try this</div>
+      <ol class="steps">
+        <li>Start a session with the defaults. The work period ends with <b>Wait until I look</b>, so nothing buzzes.</li>
+        <li>Tap <b>Lock phone and focus</b>. The lock screen shows the countdown, so you never need to unlock to check it.</li>
+        <li>When the period ends, the time over counts up. Back in the app, the hatched bar shows later periods shrinking to cover it.</li>
+        <li>From the lock screen, choose <b>Keep going 5 min</b> without unlocking, or <b>Start break</b>.</li>
+        <li>Leave a note about where you were. Next time, <b>Same as before</b> saves it in one tap.</li>
+        <li>Plan the break: pick the 12-minute video shared from WhatsApp and see the warning. Shared videos carry their length.</li>
+        <li>When the break ends, go back to work and find your note waiting. Your break purpose is remembered next time.</li>
+        <li>At the end, the summary shows a plain timeline and asks whether the timer fit.</li>
+      </ol>
+    </div>
+    <div class="controls" aria-label="Demo controls">
+      <h2>Demo controls</h2>
+      <p class="small">These are not part of the design. Time runs faster so a 40-minute period lasts 40 seconds at 60×.</p>
+      <div class="seg" role="group" aria-label="Time speed">
+        <button data-speed="1" aria-pressed="false">1×</button>
+        <button data-speed="60" aria-pressed="true">60×</button>
+        <button data-speed="240" aria-pressed="false">240×</button>
+      </div>
+      <div class="ctl-row">
+        <button class="ctl" data-act="skip">Skip to end of this period</button>
+        <button class="ctl" data-act="restart">Restart</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="stage">
+    <div class="phone" id="phone"><div class="screen" id="screen"></div></div>
+  </main>
+</div>
+
+<script>
+const PRESETS = {
+  decreasing: { name: "Decreasing", desc: "40 · 30 · 20 · 10 min work, 10 min breaks", work: [40, 30, 20, 10], brk: 10 },
+  steady: { name: "Steady", desc: "4 × 30 min work, 5 min breaks", work: [30, 30, 30, 30], brk: 5 }
+};
+// Videos the student shared to the app from the system share sheet (simulated). The share carries the length.
+const SHARED = [
+  { id: "m1", title: "Video Sam sent you", src: "Shared from WhatsApp", len: 12 * 60 + 40 },
+  { id: "m2", title: "Lecture recap clip", src: "Shared from YouTube", len: 4 * 60 + 10 }
+];
+const ROUGH = [2, 5, 15]; // manual "roughly how long" choices, in minutes
+const PURPOSES = [
+  { id: "watch", name: "Watch something", desc: "Share it here first so you know how long it is" },
+  { id: "msg", name: "Reply to messages", desc: "Name who, so it has an end" },
+  { id: "move", name: "Get up or grab a snack", desc: "Phone stays down" },
+  { id: "rest", name: "Just rest", desc: "No plan needed" }
+];
+const FIT = { rigid: "Too rigid", right: "About right", loose: "Too loose" };
+const MIN_WORK = 5;
+const NUDGE_AFTER = 5 * 60; // silent mode: one soft nudge after 5 min over
+
+let S;
+function fresh() {
+  const keep = S || {};
+  return {
+    view: "setup", preset: keep.preset || "decreasing", alert: keep.alert || "silent", task: keep.task || "Essay draft, section 3",
+    askBreak: keep.askBreak ?? true, askNote: keep.askNote ?? true, speed: keep.speed || 60,
+    plan: [], orig: [], idx: 0, remaining: 0, sim: 0, start: null, sheet: null, pendingExt: 0,
+    notes: [], saved: [], pendingNote: null, purpose: null, msgWho: "", media: null, warnMedia: null,
+    lastPurpose: null, lastWho: "",
+    breakExtended: false, away: null, focusSecs: 0, recording: false, draft: "",
+    endSim: 0, over: 0, overtime: false, nudged: false, justOver: 0, early: new Set(), fit: null
+  };
+}
+S = fresh();
+
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const mmss = (secs) => { secs = Math.max(0, Math.ceil(secs)); return String(Math.floor(secs / 60)).padStart(2, "0") + ":" + String(secs % 60).padStart(2, "0"); };
+const total = (plan) => plan.reduce((a, s) => a + s.mins, 0);
+const clockAt = (simSecs) => { const d = new Date(S.start.getTime() + simSecs * 1000); return d.getHours().toString().padStart(2, "0") + ":" + d.getMinutes().toString().padStart(2, "0"); };
+const nowClock = () => S.start ? clockAt(S.sim) : new Date().toTimeString().slice(0, 5);
+function elapsedPlanned() {
+  let t = 0; for (let i = 0; i < S.idx; i++) t += S.plan[i].mins * 60;
+  return t + (S.plan[S.idx] ? S.plan[S.idx].mins * 60 - S.remaining : 0);
+}
+// The session end is fixed at start. It only moves when overtime cannot be covered or a period ends early.
+const endClock = () => clockAt(S.endSim);
+const seg = () => S.plan[S.idx];
+const workNumber = (i) => S.plan.slice(0, i + 1).filter((s) => s.kind === "work").length;
+const breakNumber = (i) => S.plan.slice(0, i + 1).filter((s) => s.kind === "break").length;
+const workCount = () => S.plan.filter((s) => s.kind === "work").length;
+const isLastWork = () => !S.plan.slice(S.idx + 1).some((s) => s.kind === "work");
+const overMins = () => Math.max(1, Math.ceil(S.over / 60));
+
+function buildPlan(p) {
+  const out = [];
+  p.work.forEach((w, i) => { out.push({ kind: "work", mins: w }); if (i < p.work.length - 1) out.push({ kind: "break", mins: p.brk }); });
+  return out;
+}
+
+// Chosen extra time: only allowed if later work periods can cover it (never below MIN_WORK).
+function borrow(plan, idx, mins) {
+  const p = plan.map((s) => ({ ...s }));
+  let need = mins;
+  for (let j = idx + 1; j < p.length && need > 0; j++) {
+    if (p[j].kind !== "work") continue;
+    const take = Math.min(need, p[j].mins - MIN_WORK);
+    if (take > 0) { p[j].mins -= take; need -= take; }
+  }
+  if (need > 0) return null;
+  p[idx].mins += mins;
+  return p;
+}
+// Overtime already happened, so take what later periods can give. Any rest moves the end.
+function borrowUpTo(plan, idx, mins) {
+  const p = plan.map((s) => ({ ...s }));
+  let need = mins;
+  for (let j = idx + 1; j < p.length && need > 0; j++) {
+    if (p[j].kind !== "work") continue;
+    const take = Math.min(need, p[j].mins - MIN_WORK);
+    if (take > 0) { p[j].mins -= take; need -= take; }
+  }
+  p[idx].mins += mins;
+  p.uncovered = need;
+  return p;
+}
+
+// Session bar. In overtime it shows the cost live: the current bar grows (hatched) and later bars shrink.
+function shapeHTML(plan, opts = {}) {
+  let shown = plan, overM = 0;
+  if (opts.live && S.overtime) { overM = overMins(); shown = borrowUpTo(plan, S.idx, overM); }
+  const bars = [], labels = [];
+  shown.forEach((s, i) => {
+    const cls = ["s", s.kind];
+    const shrunk = opts.live && S.overtime && i > S.idx && s.mins !== plan[i].mins;
+    if (opts.live && i < S.idx) cls.push("done");
+    if (opts.live && i === S.idx) cls.push("now");
+    if (shrunk) cls.push("shrunk");
+    const mins = i === S.idx && overM ? s.mins - overM : s.mins;
+    const pct = opts.live && i === S.idx ? (S.overtime ? 100 : (1 - S.remaining / (s.mins * 60)) * 100) : 0;
+    const fill = opts.live && i === S.idx ? `<i class="fill" data-live="fill" style="width:${pct}%"></i>` : "";
+    bars.push(`<div class="${cls.join(" ")}" style="flex:${mins} 1 0">${fill}</div>`);
+    labels.push(`<span style="flex:${mins} 1 0"${shrunk ? ' class="shrunk"' : ""}>${mins}</span>`);
+    if (i === S.idx && overM) { // time over gets its own block so it is visible even when small
+      bars.push(`<div class="s overblock" style="flex:${overM} 1 0"></div>`);
+      labels.push(`<span class="overlabel" style="flex:${overM} 1 0">+${overM}</span>`);
+    }
+  });
+  const legend = overM ? `<div class="shape-legend"><span><i class="key overkey"></i>Time over</span><span><i class="key shrinkkey"></i>Periods getting shorter</span></div>` : "";
+  return `<div data-live="shape"><div class="shape${overM ? " tall" : ""}" aria-hidden="true">${bars.join("")}</div><div class="shape-labels" aria-hidden="true">${labels.join("")}</div>${legend}</div>`;
+}
+
+function returnCard() {
+  const n = S.pendingNote; if (!n) return "";
+  return `<div class="card note" role="status">
+    <div class="row"><span class="label">Where you left off</span><button class="x" data-act="dismiss-note" aria-label="Dismiss note">Dismiss</button></div>
+    <div><strong>${esc(n.text)}</strong></div>
+    <div class="small">${esc(S.task)} · away ${Math.max(1, Math.round(n.away / 60))} min</div>
+  </div>`;
+}
+
+const toggle = (key, title, desc) =>
+  `<button class="opt" data-act="toggle" data-v="${key}" aria-pressed="${S[key]}"><strong>${title}</strong><span>${desc}</span></button>`;
+
+/* ---------- Views ---------- */
+function vSetup() {
+  const p = PRESETS[S.preset];
+  const mins = total(buildPlan(p));
+  return `<div class="view">
+    <h2>New study session</h2>
+    <div class="field"><label class="label" for="task">What are you working on?</label>
+      <input class="input" id="task" value="${esc(S.task)}" maxlength="60"></div>
+    <div class="field"><div class="label">Schedule</div><div class="choice">
+      ${Object.entries(PRESETS).map(([k, v]) => `<button class="opt" data-act="preset" data-v="${k}" aria-pressed="${S.preset === k}"><strong>${v.name}</strong><span>${v.desc}</span></button>`).join("")}
+    </div></div>
+    ${shapeHTML(buildPlan(p))}
+    <div class="field"><div class="label">When a work period ends</div><div class="choice">
+      <button class="opt" data-act="alert" data-v="silent" aria-pressed="${S.alert === "silent"}"><strong>Wait until I look</strong><span>No buzz. Your lock screen shows the time over, with one soft nudge after 5 min.</span></button>
+      <button class="opt" data-act="alert" data-v="quiet" aria-pressed="${S.alert === "quiet"}"><strong>Quiet vibration</strong><span>One short buzz</span></button>
+      <button class="opt" data-act="alert" data-v="chime" aria-pressed="${S.alert === "chime"}"><strong>Soft chime</strong><span>A short sound</span></button>
+    </div></div>
+    <div class="field"><div class="label">Questions at each break</div><div class="choice">
+      ${toggle("askNote", "Ask where I left off", "One line or a voice note, shown when you come back")}
+      ${toggle("askBreak", "Ask what the break is for", "Remembers your last answer")}
+    </div></div>
+    <div class="small">Session length ${Math.floor(mins / 60)} h ${mins % 60} min, with a fixed end.</div>
+    <button class="btn btn-work" data-act="start">Start session</button>
+  </div>`;
+}
+
+function vWork() {
+  const s = seg();
+  if (S.overtime) return `<div class="view overtime">
+    <div class="meta-row"><span>${esc(S.task)}</span><span class="chip">Work ${workNumber(S.idx)} of ${workCount()}</span></div>
+    <div class="timer-block">
+      <div class="label">Period done · waiting for you</div>
+      <div class="clock-big" data-live="over" role="timer" aria-live="off">+${mmss(S.over)}</div>
+      <div class="meta-row"><span>over ${s.mins} min</span><span>Session ends <b class="num" data-live="end">${endClock()}</b></span></div>
+    </div>
+    ${shapeHTML(S.plan, { live: true })}
+    <p class="lead">No alarm went off. Finish your thought. The time over comes out of the later periods marked above.</p>
+    <p class="small" data-live="nudge">${S.nudged ? "One soft nudge sent at 5 min over." : "A single soft nudge comes at 5 min over."}</p>
+    <div class="spacer"></div>
+    <button class="btn btn-ghost demo" data-act="glance">Glance at phone <span class="small">(demo)</span></button>
+  </div>`;
+  return `<div class="view">
+    <div class="meta-row"><span>${esc(S.task)}</span><span class="chip">Work ${workNumber(S.idx)} of ${workCount()}</span></div>
+    ${returnCard()}
+    <div class="timer-block">
+      <div class="label">Focus</div>
+      <div class="clock-big" data-live="remaining" role="timer" aria-live="off">${mmss(S.remaining)}</div>
+      <div class="meta-row"><span>of ${s.mins} min</span><span>Session ends <b class="num" data-live="end">${endClock()}</b></span></div>
+    </div>
+    ${shapeHTML(S.plan, { live: true })}
+    <div class="spacer"></div>
+    <button class="btn btn-ghost" data-act="lock">Lock phone and focus</button>
+    <div class="btn-row">
+      <button class="btn btn-ghost" data-act="step-away">Step away</button>
+      <button class="btn btn-ghost" data-act="end-work">Take break now</button>
+    </div>
+  </div>`;
+}
+
+function vAway() {
+  return `<div class="view">
+    <div class="meta-row"><span>${esc(S.task)}</span><span class="chip">Away</span></div>
+    <h2>You stepped away</h2>
+    <p class="lead">Your work period keeps running. Your note will be waiting when you come back.</p>
+    <div class="card"><div class="row"><span class="label">Away for</span><b class="num" data-live="away">${mmss(S.away.secs)}</b></div>
+      <div class="row"><span class="label">${S.overtime ? "Over the period by" : "Work period left"}</span><b class="num" data-live="${S.overtime ? "over" : "remaining"}">${S.overtime ? "+" + mmss(S.over) : mmss(S.remaining)}</b></div></div>
+    <div class="spacer"></div>
+    <button class="btn btn-work" data-act="back-from-away">I'm back</button>
+  </div>`;
+}
+
+function vBreakPlan() {
+  let media = "";
+  if (S.purpose === "watch") {
+    media = `<div class="field"><div class="label">Shared to this app</div><div class="choice">
+      ${SHARED.map((m) => `<button class="opt" data-act="media" data-v="${m.id}" aria-pressed="${!!(S.media && S.media.id === m.id)}"><strong>${m.title}</strong><span>${m.src} · <span class="num">${mmss(m.len)}</span></span></button>`).join("")}
+      </div>
+      <p class="small">Share a video from any app to add it here. Its length comes with it. Not shared? Pick roughly how long:</p>
+      <div class="btn-row">${ROUGH.map((r) => `<button class="opt rough" data-act="rough" data-v="${r}" aria-pressed="${!!(S.media && S.media.id === "r" + r)}"><strong>~${r} min</strong></button>`).join("")}</div>
+    </div>`;
+  }
+  const who = S.purpose === "msg" ? `<div class="field"><label class="label" for="who">Who? (optional)</label><input class="input" id="who" value="${esc(S.msgWho)}" placeholder="e.g. group chat, Mum"></div>` : "";
+  let warn = "";
+  if (S.warnMedia) {
+    const m = S.warnMedia, over = m.len - S.remaining;
+    warn = `<div class="card warn" role="alert">
+      <strong>This is longer than your break</strong>
+      <div class="small">${m.title} is <span class="num">${mmss(m.len)}</span> and your break has <span class="num" data-live="remaining">${mmss(S.remaining)}</span> left. It would run about ${Math.ceil(over / 60)} min into your next work period.</div>
+      <div class="choice">
+        <button class="btn btn-break" data-act="save-later">Save it for after the session</button>
+        <button class="btn btn-ghost" data-act="watch-anyway">Watch it anyway</button>
+      </div></div>`;
+  }
+  const remembered = S.lastPurpose && S.purpose === S.lastPurpose ? `<p class="small">Picked from your last break. Tap another to change it.</p>` : "";
+  const canStart = S.purpose && !(S.purpose === "watch" && (!S.media || S.warnMedia));
+  return `<div class="view break-mode">
+    <div class="meta-row"><span>Break ${breakNumber(S.idx)}</span><span class="chip num" data-live="remaining">${mmss(S.remaining)}</span></div>
+    <h2>What's this break for?</h2>
+    <p class="lead">Giving the break a purpose gives it an end.</p>
+    <div class="choice">${PURPOSES.map((p) => `<button class="opt" data-act="purpose" data-v="${p.id}" aria-pressed="${S.purpose === p.id}"><strong>${p.name}</strong><span>${p.desc}</span></button>`).join("")}</div>
+    ${remembered}${media}${who}${warn}
+    <div class="spacer"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" data-act="skip-plan">Skip</button>
+      <button class="btn btn-break" data-act="begin-break" ${canStart ? "" : "disabled"}>Start break</button>
+    </div>
+  </div>`;
+}
+
+function purposeLine() {
+  if (S.purpose === "watch" && S.media) return `Watching ${S.media.title}`;
+  if (S.purpose === "watch") return "Watching something";
+  if (S.purpose === "msg") return S.msgWho ? `Replying to ${S.msgWho}` : "Replying to messages";
+  if (S.purpose === "move") return "Getting up";
+  return "Resting";
+}
+
+function vBreak() {
+  let mediaCard = "";
+  if (S.purpose === "watch" && S.media) {
+    mediaCard = `<div class="card"><div class="row"><strong>${S.media.title}</strong><span class="small num" data-live="media-pos">${mmss(Math.min(S.media.pos, S.media.len))} / ${mmss(S.media.len)}</span></div>
+      <div class="progress"><i data-live="media-bar" style="width:${Math.min(100, S.media.pos / S.media.len * 100)}%"></i></div>
+      <div class="small" data-live="media-msg">${S.media.pos >= S.media.len ? "Finished. The rest of the break is yours." : "Playing"}</div></div>`;
+  }
+  const note = S.pendingNote ? `<div class="card note"><span class="label">When you're back</span><span>${esc(S.pendingNote.text)}</span></div>` : "";
+  return `<div class="view break-mode">
+    <div class="meta-row"><span>${esc(purposeLine())}</span><span class="chip">Break ${breakNumber(S.idx)}</span></div>
+    <div class="timer-block"><div class="label">Break left</div>
+      <div class="clock-big" style="color:var(--break)" data-live="remaining" role="timer">${mmss(S.remaining)}</div>
+      <div class="meta-row"><span>Back to work at <b class="num" data-live="back-at">${clockAt(S.sim + S.remaining)}</b></span></div></div>
+    ${shapeHTML(S.plan, { live: true })}
+    ${mediaCard}${note}
+    <div class="spacer"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" data-act="lock">Lock phone</button>
+      <button class="btn btn-ghost" data-act="back-to-work">End break early</button>
+    </div>
+  </div>`;
+}
+
+// Lock screen with a live activity. Work and break both show here, so checking the time never needs an unlock.
+function vLock() {
+  const d = new Date(S.start.getTime() + S.sim * 1000);
+  const date = d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  const s = seg();
+  let live;
+  if (s.kind === "break") {
+    live = `<div class="row"><span class="dim">Break · ${esc(purposeLine())}</span><span class="big brk" data-live="remaining">${mmss(S.remaining)}</span></div>
+      <div class="progress"><i data-live="bar" style="width:${(1 - S.remaining / (s.mins * 60)) * 100}%"></i></div>
+      <div class="dim">No need to unlock to check the time</div>`;
+  } else if (S.overtime) {
+    const canKeep = !!borrow(borrowUpTo(S.plan, S.idx, overMins()), S.idx, 5);
+    const next = S.plan[S.idx + 1];
+    live = `<div class="row"><span class="dim">Work ${workNumber(S.idx)} done · ${esc(S.task)}</span><span class="big wrk" data-live="over">+${mmss(S.over)}</span></div>
+      <div class="dim">Over by this much. It comes out of later periods.</div>
+      <div class="live-actions">
+        ${next ? `<button data-act="lock-break">Start ${next.mins}-min break</button>` : `<button data-act="lock-finish">Finish session</button>`}
+        ${next ? `<button data-act="lock-keep" ${canKeep ? "" : "disabled"}>Keep going 5 min</button>` : ""}
+      </div>`;
+  } else {
+    live = `<div class="row"><span class="dim">Focus · ${esc(S.task)}</span><span class="big wrk" data-live="remaining">${mmss(S.remaining)}</span></div>
+      <div class="progress wrk"><i data-live="bar" style="width:${(1 - S.remaining / (s.mins * 60)) * 100}%"></i></div>
+      <div class="dim">Session ends <span class="num" data-live="end">${endClock()}</span></div>`;
+  }
+  return `<div class="lock">
+    <div class="date">${date}</div>
+    <div class="time" data-live="clock">${nowClock()}</div>
+    <div class="live" aria-label="Session on lock screen">${live}</div>
+    <button class="unlock" data-act="unlock">Tap to unlock</button>
+  </div>`;
+}
+
+function timeline() {
+  return S.plan.map((s, i) => {
+    const name = s.kind === "work" ? `Work ${workNumber(i)}` : `Break ${breakNumber(i)}`;
+    const diff = s.mins - S.orig[i].mins;
+    let note = "as planned";
+    if (S.early.has(i)) note = "ended early";
+    else if (diff > 0) note = `${diff} min longer`;
+    else if (diff < 0) note = `${-diff} min shorter, given to earlier periods`;
+    return `<li class="tl ${s.kind}"><span>${name}</span><span class="num">${s.mins} min</span><span class="small">${note}</span></li>`;
+  }).join("");
+}
+
+function vSummary() {
+  return `<div class="view">
+    <h2>Session complete</h2>
+    <p class="lead">${esc(S.task)} · ${Math.round(S.focusSecs / 60)} min focused</p>
+    <div class="field"><div class="label">How it went</div><ul class="plain">${timeline()}</ul></div>
+    ${S.saved.length ? `<div class="card"><span class="label">Saved for now</span><ul class="plain">${S.saved.map((m) => `<li>${m.title} · <span class="num">${mmss(m.len)}</span></li>`).join("")}</ul></div>` : ""}
+    ${S.notes.length ? `<div class="field"><div class="label">Your notes</div><ul class="plain">${S.notes.map((n) => `<li><span class="num small">${n.at}</span> ${esc(n.text)}</li>`).join("")}</ul></div>` : ""}
+    <div class="field"><div class="label">Did the timer fit today?</div>
+      <div class="btn-row">${Object.entries(FIT).map(([k, v]) => `<button class="opt rough" data-act="fit" data-v="${k}" aria-pressed="${S.fit === k}"><strong>${v}</strong></button>`).join("")}</div>
+      ${S.fit ? `<p class="small">${S.fit === "rigid" ? "Next time we'll suggest a longer first period." : S.fit === "loose" ? "Next time we'll suggest the quiet vibration." : "We'll keep the same setup."} You can change it before you start.</p>` : ""}
+    </div>
+    <button class="btn btn-work" data-act="restart">Start another session</button>
+  </div>`;
+}
+
+/* ---------- Sheets ---------- */
+function shWorkEnd() {
+  const s = seg(), last = isLastWork();
+  const overLine = S.justOver ? `<p>You kept going ${S.justOver} min past the timer. That time came out of later work periods.</p>` : "";
+  if (last) return `<div class="sheet"><div class="grab"></div>
+    <h3>That was the last work period</h3>${overLine}
+    <p>Your session ends here, as planned. You can keep working without the timer if you're mid-thought.</p>
+    <button class="btn btn-work" data-act="finish">Finish session</button></div>`;
+  const next = S.plan[S.idx + 1];
+  const can5 = !!borrow(S.plan, S.idx, 5), can10 = !!borrow(S.plan, S.idx, 10);
+  return `<div class="sheet"><div class="grab"></div>
+    <h3>Work period done</h3>${overLine}
+    <p>You've focused for ${s.mins} min. Take your ${next.mins}-minute break, or keep going if you're mid-thought.</p>
+    <button class="btn btn-work" data-act="start-break">Start ${next.mins}-min break</button>
+    <div class="btn-row">
+      <button class="btn btn-ghost" data-act="ext" data-v="5" ${can5 ? "" : "disabled"}>+5 min</button>
+      <button class="btn btn-ghost" data-act="ext" data-v="10" ${can10 ? "" : "disabled"}>+10 min</button>
+    </div>
+    <p class="small">Extra time comes out of later work periods, so your session still ends at ${endClock()}.</p></div>`;
+}
+
+function shExtend() {
+  const m = S.pendingExt, after = borrow(S.plan, S.idx, m);
+  const changes = [];
+  after.forEach((s, i) => { if (i > S.idx && s.mins !== S.plan[i].mins) changes.push(`Work ${workNumber(i)}: ${S.plan[i].mins} → ${s.mins} min`); });
+  return `<div class="sheet"><div class="grab"></div>
+    <h3>Keep going for ${m} more minutes?</h3>
+    <div class="compare">
+      <div class="label">Now</div>${shapeHTML(S.plan)}
+      <div class="label">After</div>${shapeHTML(after)}
+    </div>
+    <p>${changes.join(". ")}. Session still ends at <b class="num">${endClock()}</b>.</p>
+    <div class="btn-row"><button class="btn btn-ghost" data-act="sheet-back">Back</button><button class="btn btn-work" data-act="ext-confirm">Keep going</button></div></div>`;
+}
+
+function shHandoff(ctx) {
+  const lastNote = S.notes.length ? S.notes[S.notes.length - 1].text : null;
+  return `<div class="sheet"><div class="grab"></div>
+    <h3>Where were you?</h3>
+    <p>One line for future you. It shows up when you come back.</p>
+    ${lastNote ? `<button class="opt" data-act="same-note" data-ctx="${ctx}"><strong>Same as before</strong><span>${esc(lastNote)}</span></button>` : ""}
+    <input class="input" id="note" placeholder="e.g. checking reference 4 in section 3" value="${esc(S.draft)}" maxlength="80">
+    <button class="mic ${S.recording ? "rec" : ""}" data-act="mic"><span class="dot"></span>${S.recording ? "Recording… tap to stop" : "Or record a voice note (simulated)"}</button>
+    <div class="btn-row"><button class="btn btn-ghost" data-act="handoff-skip" data-ctx="${ctx}">Skip</button><button class="btn btn-work" data-act="handoff-save" data-ctx="${ctx}">Save note</button></div></div>`;
+}
+
+function shBreakEnd() {
+  const can = !S.breakExtended && !!borrow(S.plan, S.idx, 2);
+  const note = S.pendingNote ? `<div class="card note"><span class="label">Next step</span><strong>${esc(S.pendingNote.text)}</strong></div>` : "";
+  const next = S.plan[S.idx + 1];
+  return `<div class="sheet break-mode"><div class="grab"></div>
+    <h3>Break's over</h3>
+    <p>Next up: ${next.mins} min of work${workNumber(S.idx + 1) === workCount() ? ", the last period" : ""}.</p>
+    ${note}
+    <button class="btn btn-work" data-act="back-to-work">Back to work</button>
+    <button class="btn btn-ghost" data-act="break-more" ${can ? "" : "disabled"}>2 more minutes</button>
+    <p class="small">${S.breakExtended ? "You've already taken extra time this break." : "Extra minutes come out of the next work period."}</p></div>`;
+}
+
+/* ---------- Render ---------- */
+function render() {
+  const base = { setup: vSetup, work: vWork, away: vAway, "break-plan": vBreakPlan, break: vBreak, summary: vSummary,
+    lock: () => (seg().kind === "work" ? vWork() : vBreak()) };
+  const mode = S.view === "setup" || S.view === "summary" ? "" : (seg().kind === "break" ? "Break" : "Focus");
+  let html = `<div class="statusbar"><span class="num" data-live="clock">${nowClock()}</span><span>${mode}</span></div>`;
+  html += base[S.view]();
+  if (S.view === "lock") html += vLock();
+  const sheets = { "work-end": shWorkEnd, extend: shExtend, "handoff-break": () => shHandoff("break"), "handoff-away": () => shHandoff("away"), "break-end": shBreakEnd };
+  if (S.sheet) html += `<div class="scrim">${sheets[S.sheet]()}</div>`;
+  $("#screen").innerHTML = html;
+  document.querySelectorAll("[data-speed]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.speed === S.speed)));
+}
+
+let lastOverM = 0;
+function updateLive() {
+  const set = (k, v) => document.querySelectorAll(`[data-live="${k}"]`).forEach((el) => { el.textContent = v; });
+  set("remaining", mmss(S.remaining));
+  set("clock", nowClock());
+  if (S.start) { set("end", endClock()); set("back-at", clockAt(S.sim + S.remaining)); }
+  if (S.away) set("away", mmss(S.away.secs));
+  const s = seg();
+  if (S.overtime) {
+    set("over", "+" + mmss(S.over));
+    if (S.nudged) set("nudge", "One soft nudge sent at 5 min over.");
+    if (overMins() !== lastOverM) { // redraw the bar only when the borrowed minutes change
+      lastOverM = overMins();
+      document.querySelectorAll('[data-live="shape"]').forEach((el) => { el.outerHTML = shapeHTML(S.plan, { live: true }); });
+      if (S.view === "lock") render();
+    }
+  } else {
+    const pct = (1 - S.remaining / (s.mins * 60)) * 100 + "%";
+    document.querySelectorAll('[data-live="fill"], [data-live="bar"]').forEach((el) => { el.style.width = pct; });
+  }
+  if (S.media && S.media.playing) {
+    set("media-pos", `${mmss(Math.min(S.media.pos, S.media.len))} / ${mmss(S.media.len)}`);
+    document.querySelectorAll('[data-live="media-bar"]').forEach((el) => { el.style.width = Math.min(100, S.media.pos / S.media.len * 100) + "%"; });
+    set("media-msg", S.media.pos >= S.media.len ? "Finished. The rest of the break is yours." : "Playing");
+  }
+}
+
+/* ---------- Time ---------- */
+let last = performance.now();
+setInterval(() => {
+  const now = performance.now(), dt = (now - last) / 1000 * S.speed; last = now;
+  const running = ["work", "away", "break-plan", "break", "lock"].includes(S.view) && !S.sheet;
+  if (!running) return;
+  if (S.overtime) {
+    S.over += dt; S.sim += dt; S.focusSecs += dt;
+    if (S.away) S.away.secs += dt;
+    if (!S.nudged && S.over >= NUDGE_AFTER) { S.nudged = true; notify(true); render(); }
+    updateLive(); return;
+  }
+  S.remaining -= dt; S.sim += dt;
+  if (seg().kind === "work") S.focusSecs += dt;
+  if (S.away) S.away.secs += dt;
+  if (S.media && S.media.playing) S.media.pos += dt;
+  if (S.remaining <= 0) { S.sim += S.remaining; S.remaining = 0; segmentEnd(); return; }
+  updateLive();
+}, 200);
+
+let audio;
+function notify(force) {
+  if (S.alert === "silent" && !force) return;
+  const phone = $("#phone");
+  phone.classList.remove("buzz"); void phone.offsetWidth; phone.classList.add("buzz");
+  if (S.alert === "chime") {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = "sine"; o.frequency.value = 660; g.gain.setValueAtTime(0.0001, audio.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.15, audio.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.8);
+      o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.85);
+    } catch (e) {}
+  }
+}
+
+function segmentEnd() {
+  if (seg().kind === "work" && S.alert === "silent") {
+    S.overtime = true; S.over = 0; S.nudged = false; lastOverM = 0; render(); return;
+  }
+  notify(seg().kind === "break"); // break ends always get a soft signal, as P1 asked
+  if (seg().kind === "work") {
+    if (S.view === "away") { if (S.pendingNote) S.pendingNote.away = S.away.secs; S.away = null; }
+    if (S.view !== "lock") S.view = "work";
+    S.sheet = "work-end";
+  } else {
+    S.sheet = "break-end";
+    if (S.view === "break-plan") S.view = "break";
+  }
+  render();
+}
+
+function goTo(i) { S.idx = i; S.remaining = S.plan[i].mins * 60; }
+
+// Fold overtime into the plan (taken from later periods).
+function foldOver() {
+  if (!S.overtime) return;
+  const m = overMins();
+  S.plan = borrowUpTo(S.plan, S.idx, m); S.remaining = 0;
+  S.endSim += S.plan.uncovered * 60;
+  S.justOver = m; S.over = 0; S.overtime = false; S.nudged = false;
+}
+// The student's own glance is the breakpoint. The lock screen shows it first, so no unlock is needed.
+function glance() { S.view = "lock"; render(); }
+function unlockToPrompt() { foldOver(); S.view = "work"; S.sheet = "work-end"; render(); }
+
+function startBreakFlow() {
+  S.justOver = 0;
+  if (S.askNote) { S.sheet = "handoff-break"; S.view = "work"; render(); setTimeout(() => $("#note") && $("#note").focus(), 50); }
+  else saveHandoff("break", "");
+}
+
+function enterBreak() {
+  goTo(S.idx + 1); S.breakExtended = false; S.media = null; S.warnMedia = null;
+  if (S.askBreak) { S.purpose = S.lastPurpose; S.msgWho = S.lastWho; S.view = "break-plan"; }
+  else { S.purpose = "rest"; S.view = "break"; }
+}
+
+function backToWork() {
+  const brk = seg();
+  if (S.remaining > 0 && !S.sheet) { S.early.add(S.idx); S.endSim -= S.remaining; }
+  if (S.pendingNote) S.pendingNote.away = brk.mins * 60 - S.remaining;
+  if (S.purpose && S.purpose !== "rest") { S.lastPurpose = S.purpose; S.lastWho = S.msgWho; }
+  S.sheet = null; S.purpose = null; S.media = null; S.warnMedia = null; S.msgWho = "";
+  goTo(S.idx + 1); S.view = "work"; render();
+}
+
+function saveHandoff(ctx, text) {
+  if (text) {
+    const n = { text, at: nowClock(), away: 0 };
+    S.notes.push(n); S.pendingNote = n;
+  } else S.pendingNote = null;
+  S.draft = ""; S.recording = false; S.sheet = null;
+  if (ctx === "break") enterBreak();
+  else { S.view = "away"; S.away = { secs: 0 }; }
+  render();
+}
+
+function pickMedia(m) {
+  S.media = { ...m, pos: 0, playing: false };
+  S.warnMedia = m.len > S.remaining ? m : null; render();
+}
+
+/* ---------- Input ---------- */
+document.addEventListener("input", (e) => {
+  if (e.target.id === "task") S.task = e.target.value;
+  if (e.target.id === "note") S.draft = e.target.value;
+  if (e.target.id === "who") S.msgWho = e.target.value;
+});
+
+document.addEventListener("click", (e) => {
+  const sp = e.target.closest("[data-speed]");
+  if (sp) { S.speed = +sp.dataset.speed; render(); return; }
+  const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
+  const act = b.dataset.act, v = b.dataset.v;
+  switch (act) {
+    case "preset": S.preset = v; render(); break;
+    case "alert": S.alert = v; render(); break;
+    case "toggle": S[v] = !S[v]; render(); break;
+    case "start":
+      S.task = S.task.trim() || "Study session";
+      S.plan = buildPlan(PRESETS[S.preset]); S.orig = S.plan.map((s) => ({ ...s }));
+      S.start = new Date(); S.start.setSeconds(0, 0); S.sim = 0; S.endSim = total(S.plan) * 60;
+      goTo(0); S.view = "work"; render(); break;
+    case "skip":
+      if (S.overtime && !S.sheet) { const jump = Math.max(0, NUDGE_AFTER - 1 - S.over); S.sim += jump; S.focusSecs += jump; S.over = Math.max(S.over, NUDGE_AFTER - 1); break; }
+      if (["work", "away", "break-plan", "break", "lock"].includes(S.view) && !S.sheet) { if (seg().kind === "work") S.focusSecs += S.remaining; S.sim += S.remaining - 0.01; S.remaining = 0.01; }
+      break;
+    case "restart": S = fresh(); render(); break;
+    case "glance": glance(); break;
+    case "lock": S.view = "lock"; render(); break;
+    case "unlock":
+      if (S.overtime) unlockToPrompt();
+      else { S.view = seg().kind === "work" ? "work" : "break"; render(); }
+      break;
+    case "lock-keep": {
+      foldOver(); S.justOver = 0;
+      const p = borrow(S.plan, S.idx, 5); if (!p) { render(); break; }
+      S.plan = p; S.remaining = 300; render(); break; // stays locked: no unlock needed to keep going
+    }
+    case "lock-break": foldOver(); startBreakFlow(); break;
+    case "lock-finish": foldOver(); S.justOver = 0; S.view = "summary"; render(); break;
+    case "ext": S.justOver = 0; S.pendingExt = +v; S.sheet = "extend"; render(); break;
+    case "ext-confirm":
+      S.plan = borrow(S.plan, S.idx, S.pendingExt); S.remaining += S.pendingExt * 60;
+      S.sheet = null; render(); break;
+    case "sheet-back": S.sheet = "work-end"; render(); break;
+    case "start-break": startBreakFlow(); break;
+    case "end-work":
+      S.early.add(S.idx); S.endSim -= S.remaining;
+      S.plan[S.idx].mins = Math.max(1, Math.round(S.plan[S.idx].mins - S.remaining / 60)); S.remaining = 0;
+      if (isLastWork()) { S.sheet = "work-end"; render(); break; }
+      startBreakFlow(); break;
+    case "step-away":
+      if (S.askNote) { S.sheet = "handoff-away"; render(); setTimeout(() => $("#note") && $("#note").focus(), 50); }
+      else saveHandoff("away", "");
+      break;
+    case "mic":
+      if (!S.recording) { S.recording = true; render(); }
+      else { S.recording = false; S.draft = "Voice note (0:04)"; render(); }
+      break;
+    case "same-note": saveHandoff(b.dataset.ctx, S.notes[S.notes.length - 1].text); break;
+    case "handoff-save": saveHandoff(b.dataset.ctx, (($("#note") || {}).value || "").trim()); break;
+    case "handoff-skip": saveHandoff(b.dataset.ctx, ""); break;
+    case "back-from-away":
+      if (S.pendingNote) S.pendingNote.away = S.away.secs;
+      S.away = null; S.view = "work";
+      if (S.overtime) glance(); else render();
+      break;
+    case "dismiss-note": S.pendingNote = null; render(); break;
+    case "purpose": S.purpose = v; S.media = null; S.warnMedia = null; render(); break;
+    case "media": pickMedia(SHARED.find((x) => x.id === v)); break;
+    case "rough": pickMedia({ id: "r" + v, title: "Something to watch", src: "Your estimate", len: +v * 60 }); break;
+    case "save-later":
+      S.saved.push(S.warnMedia); S.media = null; S.warnMedia = null; S.purpose = null; render(); break;
+    case "watch-anyway": S.warnMedia = null; render(); break;
+    case "skip-plan": S.purpose = "rest"; S.view = "break"; render(); break;
+    case "begin-break": if (S.media) S.media.playing = true; S.view = "break"; render(); break;
+    case "back-to-work": backToWork(); break;
+    case "break-more": {
+      const p = borrow(S.plan, S.idx, 2); if (!p) break;
+      S.plan = p; S.remaining += 120; S.breakExtended = true; S.sheet = null; render(); break;
+    }
+    case "fit": S.fit = v; render(); break;
+    case "finish": S.justOver = 0; S.sheet = null; S.view = "summary"; render(); break;
+  }
+});
+
+render();
+</script>
+
+</body>
+</html>
