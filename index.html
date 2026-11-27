@@ -662,6 +662,7 @@ function undo() {
 const toastHTML = () => S.undo ? `<div class="toast" role="status"><span>${S.undo.label}</span><button data-act="undo">Undo</button></div>` : "";
 
 /* ---------- Render ---------- */
+let lastKey = "";
 function render() {
   const base = { setup: vSetup, work: vWork, away: vAway, "break-plan": vBreakPlan, break: vBreak, summary: vSummary,
     lock: () => (seg().kind === "work" ? vWork() : vBreak()) };
@@ -673,7 +674,20 @@ function render() {
   if (S.sheet) html += `<div class="scrim">${sheets[S.sheet]()}</div>`;
   html += toastHTML();
   html += `<div class="sr-only" aria-live="polite">${esc(S.announce || "")}</div>`;
+  // Keep scroll position when the same screen re-renders, so buttons don't jump you back to the top.
+  const key = S.view + "|" + (S.sheet || "");
+  const oldView = $("#screen .view"), oldSheet = $("#screen .sheet");
+  const viewTop = oldView ? oldView.scrollTop : 0, sheetTop = oldSheet ? oldSheet.scrollTop : 0;
+  const hadWarn = !!$("#screen .card.warn");
   $("#screen").innerHTML = html;
+  if (key === lastKey) {
+    const v = $("#screen .view"), sh = $("#screen .sheet");
+    if (v) v.scrollTop = viewTop;
+    if (sh) sh.scrollTop = sheetTop;
+  }
+  lastKey = key;
+  const warn = $("#screen .card.warn"); // a new warning appears below the fold, so bring it into view
+  if (warn && !hadWarn) warn.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   document.querySelectorAll("[data-speed]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.speed === S.speed)));
 }
 
